@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Connexion')}"></head>
+<body class="auth-page">
+
+<main class="auth-card">
+    <div class="auth-brand">
+        <span class="brand-mark brand-mark-lg">IIT</span>
+        <h1>Gestion des stages</h1>
+        <p>Suivi des stages et des étudiants</p>
+    </div>
+
+    <div class="alert alert-error" th:if="${param.error}">Email ou mot de passe incorrect, ou compte désactivé.</div>
+    <div class="alert alert-success" th:if="${param.logout}">Vous avez été déconnecté.</div>
+
+    <!-- Le nom des champs (email / motDePasse) est imposé par SecurityConfig. Le token CSRF est ajouté par th:action. -->
+    <form th:action="@{/login}" method="post" class="form">
+        <label for="email">Adresse email</label>
+        <input type="email" id="email" name="email" placeholder="prenom.nom@iit.tn" required autofocus autocomplete="username">
+
+        <label for="motDePasse">Mot de passe</label>
+        <input type="password" id="motDePasse" name="motDePasse" required autocomplete="current-password">
+
+        <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+    </form>
+
+    <p class="hint">Les comptes sont créés par l'administrateur pédagogique.</p>
+</main>
+
+</body>
+</html>

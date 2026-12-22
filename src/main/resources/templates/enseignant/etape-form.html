@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titrePage})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container narrow-md">
+    <p class="back"><a th:href="@{/enseignant/stages/{id}(id=${stage.id})}">← Retour au suivi du stage</a></p>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <h1 th:text="${titrePage}">Étape</h1>
+        <p class="muted">Stage : <span th:text="${stage.sujet}">Sujet</span> — <span th:text="${stage.etudiant.nomComplet}">Étudiant</span></p>
+
+        <form th:action="@{${action}}" th:object="${form}" method="post" class="form">
+            <label for="titre">Titre</label>
+            <input type="text" th:field="*{titre}" maxlength="150" placeholder="Analyse des besoins" required>
+            <span class="field-error" th:if="${#fields.hasErrors('titre')}" th:errors="*{titre}">Erreur</span>
+
+            <label for="ordre">Ordre</label>
+            <input type="number" th:field="*{ordre}" min="1" step="1" required>
+            <small class="field-help">Les étapes sont validées dans l'ordre : l'étape 2 ne peut être validée qu'après la 1.</small>
+            <span class="field-error" th:if="${#fields.hasErrors('ordre')}" th:errors="*{ordre}">Erreur</span>
+
+            <label for="dateEcheance">Date d'échéance (facultatif)</label>
+            <input type="date" th:field="*{dateEcheance}">
+            <span class="field-error" th:if="${#fields.hasErrors('dateEcheance')}" th:errors="*{dateEcheance}">Erreur</span>
+
+            <label for="description">Description (facultatif)</label>
+            <textarea th:field="*{description}" rows="4"></textarea>
+            <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Erreur</span>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a class="btn btn-ghost" th:href="@{/enseignant/stages/{id}(id=${stage.id})}">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

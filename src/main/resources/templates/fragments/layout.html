@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<!-- ============ <head> commun : usage <head th:replace="~{fragments/layout :: head('Titre')}"></head> ============ -->
+<head th:fragment="head(titre)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titre} + ' · Gestion des stages'">Gestion des stages</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- ============ Barre de navigation selon le rôle : <nav th:replace="~{fragments/layout :: navbar}"></nav> ============ -->
+<header th:fragment="navbar" class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark">IIT</span>
+            <span>Gestion des stages</span>
+        </a>
+
+        <nav class="menu" th:if="${me != null}">
+            <th:block th:if="${roleName == 'ADMIN'}">
+                <a th:href="@{/admin/dashboard}">Tableau de bord</a>
+                <a th:href="@{/admin/stages}">Stages</a>
+                <a th:href="@{/admin/etudiants}">Étudiants</a>
+                <a th:href="@{/admin/enseignants}">Enseignants</a>
+                <a th:href="@{/admin/entreprises}">Entreprises</a>
+            </th:block>
+            <th:block th:if="${roleName == 'ENSEIGNANT'}">
+                <a th:href="@{/enseignant/dashboard}">Tableau de bord</a>
+            </th:block>
+            <th:block th:if="${roleName == 'ETUDIANT'}">
+                <a th:href="@{/etudiant/dashboard}">Mon stage</a>
+            </th:block>
+        </nav>
+
+        <div class="user" th:if="${me != null}">
+            <a class="user-name" th:href="@{/mot-de-passe}" title="Changer mon mot de passe" th:text="${me.nomComplet}">Prénom Nom</a>
+            <span class="role-tag" th:text="${roleName}">ROLE</span>
+            <!-- Déconnexion : POST obligatoire (CSRF), le token est ajouté automatiquement par th:action -->
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="btn btn-ghost btn-sm">Déconnexion</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!-- ============ Messages flash (succès / erreur) après une action ============ -->
+<div th:fragment="messages" class="messages">
+    <div class="alert alert-success" th:if="${succes}" th:text="${succes}">Opération réussie</div>
+    <div class="alert alert-error" th:if="${erreur}" th:text="${erreur}">Une erreur est survenue</div>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    <span>IIT · A.U. 2026/2027 · Architectures logicielles évoluées — Mini-projet Spring Boot</span>
+</footer>
+
+</body>
+</html>

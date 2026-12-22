@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stage')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container narrow-md">
+    <p class="back">
+        <a th:if="${!edition}" th:href="@{/admin/stages}">← Retour à la liste des stages</a>
+        <a th:if="${edition}" th:href="@{/admin/stages/{id}(id=${stage.id})}">← Retour au stage</a>
+    </p>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <h1 th:text="${edition} ? 'Modifier le stage' : 'Nouveau stage'">Nouveau stage</h1>
+
+        <form th:action="@{${action}}" th:object="${form}" method="post" class="form">
+
+            <!-- Étudiant et encadrant : choisis à la création seulement -->
+            <th:block th:if="${!edition}">
+                <label for="etudiantId">Étudiant</label>
+                <select th:field="*{etudiantId}" required>
+                    <option value="">— Choisir un étudiant —</option>
+                    <option th:each="e : ${etudiants}" th:value="${e.id}"
+                            th:text="${e.nomComplet + ' (' + e.matricule + ')'}">Étudiant</option>
+                </select>
+                <small class="field-help">Seuls les étudiants actifs sans stage en cours sont proposés.</small>
+                <span class="field-error" th:if="${#fields.hasErrors('etudiantId')}" th:errors="*{etudiantId}">Erreur</span>
+            </th:block>
+
+            <label for="sujet">Sujet</label>
+            <input type="text" th:field="*{sujet}" maxlength="200" required>
+            <span class="field-error" th:if="${#fields.hasErrors('sujet')}" th:errors="*{sujet}">Erreur</span>
+
+            <label for="description">Description</label>
+            <textarea th:field="*{description}" rows="4" maxlength="2000"></textarea>
+            <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Erreur</span>
+
+            <label for="entrepriseId">Entreprise d'accueil</label>
+            <select th:field="*{entrepriseId}" required>
+                <option value="">— Choisir une entreprise —</option>
+                <option th:each="en : ${entreprises}" th:value="${en.id}" th:text="${en.nom}">Entreprise</option>
+            </select>
+            <span class="field-error" th:if="${#fields.hasErrors('entrepriseId')}" th:errors="*{entrepriseId}">Erreur</span>
+
+            <div class="form-grid">
+                <div>
+                    <label for="dateDebut">Date de début</label>
+                    <input type="date" th:field="*{dateDebut}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('dateDebut')}" th:errors="*{dateDebut}">Erreur</span>
+                </div>
+                <div>
+                    <label for="dateFin">Date de fin</label>
+                    <input type="date" th:field="*{dateFin}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('dateFin')}" th:errors="*{dateFin}">Erreur</span>
+                </div>
+            </div>
+
+            <th:block th:if="${!edition}">
+                <label for="encadrantId">Enseignant encadrant (facultatif)</label>
+                <select th:field="*{encadrantId}">
+                    <option value="">— Affecter plus tard —</option>
+                    <option th:each="en : ${enseignants}" th:value="${en.id}" th:text="${en.nomComplet}">Enseignant</option>
+                </select>
+                <small class="field-help">Affecter un encadrant fait passer le stage à « EN COURS ».</small>
+            </th:block>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a class="btn btn-ghost" th:href="${edition} ? @{/admin/stages/{id}(id=${stage.id})} : @{/admin/stages}">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

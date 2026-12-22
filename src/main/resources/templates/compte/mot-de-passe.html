@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mot de passe')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container narrow">
+    <p class="back"><a th:href="@{/}">← Retour à mon espace</a></p>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <h1>Changer mon mot de passe</h1>
+        <p class="muted">Compte : <strong th:text="${me.nomComplet}">Prénom Nom</strong></p>
+
+        <form th:action="@{/mot-de-passe}" th:object="${form}" method="post" class="form">
+            <label for="ancienMotDePasse">Mot de passe actuel</label>
+            <input type="password" th:field="*{ancienMotDePasse}" autocomplete="current-password" required>
+            <span class="field-error" th:if="${#fields.hasErrors('ancienMotDePasse')}" th:errors="*{ancienMotDePasse}">Erreur</span>
+
+            <label for="nouveauMotDePasse">Nouveau mot de passe</label>
+            <input type="password" th:field="*{nouveauMotDePasse}" autocomplete="new-password" required>
+            <small class="field-help">Entre 8 et 72 caractères, différent de l'ancien.</small>
+            <span class="field-error" th:if="${#fields.hasErrors('nouveauMotDePasse')}" th:errors="*{nouveauMotDePasse}">Erreur</span>
+
+            <label for="confirmation">Confirmer le nouveau mot de passe</label>
+            <input type="password" th:field="*{confirmation}" autocomplete="new-password" required>
+            <span class="field-error" th:if="${#fields.hasErrors('confirmation')}" th:errors="*{confirmation}">Erreur</span>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Modifier</button>
+                <a class="btn btn-ghost" th:href="@{/}">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

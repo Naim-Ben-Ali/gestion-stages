@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord enseignant')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="page-head">
+        <h1>Bonjour <span th:text="${me.nomComplet}">Enseignant</span></h1>
+        <p class="muted">Vos étudiants encadrés, vos prochaines réunions et les étapes à valider.</p>
+    </div>
+
+    <!-- Étudiants affectés -->
+    <section class="card">
+        <h2>Étudiants encadrés <span class="count" th:text="${stages.size()}">0</span></h2>
+        <table class="table" th:if="${!stages.isEmpty()}">
+            <thead>
+            <tr><th>Étudiant</th><th>Sujet</th><th>Entreprise</th><th>Période</th><th>Statut</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${stages}">
+                <td>
+                    <a th:href="@{/enseignant/stages/{id}(id=${s.id})}"><strong th:text="${s.etudiant.nomComplet}">Étudiant</strong></a><br>
+                    <span class="muted small" th:text="${s.etudiant.filiere}">Filière</span>
+                </td>
+                <td th:text="${s.sujet}">Sujet</td>
+                <td th:text="${s.entreprise.nom}">Entreprise</td>
+                <td class="nowrap">
+                    <th:block th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')}">01/01/2027</th:block>
+                    →
+                    <th:block th:text="${#temporals.format(s.dateFin, 'dd/MM/yyyy')}">01/06/2027</th:block>
+                </td>
+                <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(s.statut.name())}"
+                          th:text="${#strings.replace(s.statut.name(), '_', ' ')}">STATUT</span></td>
+                <td><a class="btn btn-ghost btn-sm" th:href="@{/enseignant/stages/{id}(id=${s.id})}">Suivre</a></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="empty" th:if="${stages.isEmpty()}">Aucun étudiant ne vous est affecté pour le moment.</p>
+    </section>
+
+    <div class="grid-2">
+        <!-- Prochaines réunions -->
+        <section class="card">
+            <h2>Prochaines réunions <span class="count" th:text="${reunions.size()}">0</span></h2>
+            <ul class="list" th:if="${!reunions.isEmpty()}">
+                <li th:each="r : ${reunions}">
+                    <div>
+                        <strong th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm')}">01/01/2027 10:00</strong>
+                        <span class="badge badge-neutral"
+                              th:text="${#strings.replace(r.mode.name(), '_', ' ')}">MODE</span>
+                    </div>
+                    <div class="muted small">
+                        <a th:href="@{/enseignant/stages/{id}(id=${r.stage.id})}" th:text="${r.stage.etudiant.nomComplet}">Étudiant</a>
+                        <th:block th:if="${r.lieu != null and !r.lieu.isBlank()}"> · <th:block th:text="${r.lieu}">Lieu</th:block></th:block>
+                    </div>
+                </li>
+            </ul>
+            <p class="empty" th:if="${reunions.isEmpty()}">Aucune réunion planifiée.</p>
+        </section>
+
+        <!-- Étapes en attente de validation -->
+        <section class="card">
+            <h2>Étapes à valider <span class="count" th:text="${etapesAValider.size()}">0</span></h2>
+            <ul class="list" th:if="${!etapesAValider.isEmpty()}">
+                <li th:each="e : ${etapesAValider}">
+                    <div>
+                        <strong th:text="${e.titre}">Étape</strong>
+                        <span class="badge badge-declaree">DÉCLARÉE</span>
+                    </div>
+                    <div class="muted small">
+                        <a th:href="@{/enseignant/stages/{id}(id=${e.stage.id})}" th:text="${e.stage.etudiant.nomComplet}">Étudiant</a>
+                        · <th:block th:text="${e.avancement}">100</th:block>%
+                    </div>
+                </li>
+            </ul>
+            <p class="empty" th:if="${etapesAValider.isEmpty()}">Aucune étape en attente.</p>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
