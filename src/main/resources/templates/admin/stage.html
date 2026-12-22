@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Détail du stage')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <p class="back"><a th:href="@{/admin/stages}">← Retour à la liste des stages</a></p>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <!-- ===================== Informations ===================== -->
+    <section class="card">
+        <div class="card-head">
+            <h1 th:text="${stage.sujet}">Sujet du stage</h1>
+            <span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(stage.statut.name())}"
+                  th:text="${#strings.replace(stage.statut.name(), '_', ' ')}">STATUT</span>
+        </div>
+        <p class="muted" th:if="${stage.description != null and !stage.description.isBlank()}" th:text="${stage.description}">Description</p>
+
+        <dl class="details">
+            <div><dt>Étudiant</dt><dd th:text="${stage.etudiant.nomComplet}">Étudiant</dd></div>
+            <div><dt>Entreprise</dt><dd th:text="${stage.entreprise.nom}">Entreprise</dd></div>
+            <div><dt>Tuteur en entreprise</dt><dd th:text="${stage.entreprise.tuteurEntreprise ?: '—'}">Tuteur</dd></div>
+            <div><dt>Encadrant</dt><dd th:text="${stage.encadrant != null} ? ${stage.encadrant.nomComplet} : 'Non affecté'">Encadrant</dd></div>
+            <div>
+                <dt>Période</dt>
+                <dd>
+                    <th:block th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy')}">01/01/2027</th:block>
+                    →
+                    <th:block th:text="${#temporals.format(stage.dateFin, 'dd/MM/yyyy')}">01/06/2027</th:block>
+                </dd>
+            </div>
+        </dl>
+
+        <div class="actions-cell">
+            <a class="btn btn-ghost btn-sm" th:unless="${stage.statut.isCloture()}"
+               th:href="@{/admin/stages/{id}/modifier(id=${stage.id})}">Modifier</a>
+
+            <form th:if="${statutSuivant != null}" th:action="@{/admin/stages/{id}/statut(id=${stage.id})}" method="post" class="inline-form">
+                <input type="hidden" name="statut" th:value="${statutSuivant}">
+                <button type="submit" class="btn btn-primary btn-sm"
+                        th:text="'Passer à « ' + ${#strings.replace(statutSuivant.name(), '_', ' ')} + ' »'">Passer au statut suivant</button>
+            </form>
+
+            <form th:if="${stage.statut.name() == 'AFFECTE'}" th:action="@{/admin/stages/{id}/supprimer(id=${stage.id})}"
+                  method="post" class="inline-form" onsubmit="return confirm('Supprimer ce stage ?');">
+                <button type="submit" class="btn btn-ghost btn-sm btn-text-danger">Supprimer</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ===================== Encadrant ===================== -->
+    <section class="card" th:unless="${stage.statut.isCloture()}">
+        <h2 th:text="${stage.encadrant == null} ? 'Affecter un encadrant' : 'Changer d’encadrant'">Encadrant</h2>
+        <form th:action="@{/admin/stages/{id}/encadrant(id=${stage.id})}" method="post" class="search-form">
+            <select name="enseignantId" required>
+                <option value="">— Choisir un enseignant —</option>
+                <option th:each="en : ${enseignants}" th:value="${en.id}" th:text="${en.nomComplet}"
+                        th:selected="${stage.encadrant != null and stage.encadrant.id == en.id}">Enseignant</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Affecter</button>
+        </form>
+    </section>
+
+    <!-- ===================== Étapes (lecture seule) ===================== -->
+    <section class="card">
+        <h2>Étapes <span class="count" th:text="${etapes.size()}">0</span></h2>
+        <table class="table" th:if="${!etapes.isEmpty()}">
+            <thead><tr><th>#</th><th>Étape</th><th>Échéance</th><th>Avancement</th><th>Statut</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${etapes}">
+                <td th:text="${e.ordre}">1</td>
+                <td><strong th:text="${e.titre}">Étape</strong></td>
+                <td class="nowrap" th:text="${#temporals.format(e.dateEcheance, 'dd/MM/yyyy')}">01/02/2027</td>
+                <td class="progress-cell">
+                    <div class="progress"><div class="progress-bar" th:style="'width:' + ${e.avancement} + '%'"></div></div>
+                    <span class="small" th:text="${e.avancement} + '%'">0%</span>
+                </td>
+                <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(e.statut.name())}"
+                          th:text="${#strings.replace(e.statut.name(), '_', ' ')}">STATUT</span></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="empty" th:if="${etapes.isEmpty()}">Aucune étape définie par l'encadrant.</p>
+    </section>
+
+    <!-- ===================== Réunions (lecture seule) ===================== -->
+    <section class="card">
+        <h2>Réunions de suivi <span class="count" th:text="${reunions.size()}">0</span></h2>
+        <table class="table" th:if="${!reunions.isEmpty()}">
+            <thead><tr><th>Date</th><th>Mode</th><th>Lieu / ordre du jour</th><th>Compte rendu</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${reunions}">
+                <td class="nowrap" th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm')}">01/01/2027 10:00</td>
+                <td><span class="badge badge-neutral" th:text="${r.mode.name() == 'EN_LIGNE'} ? 'En ligne' : 'Présentiel'">MODE</span></td>
+                <td>
+                    <div th:if="${r.lieu != null and !r.lieu.isBlank()}" th:text="${r.lieu}">Lieu</div>
+                    <div class="muted small" th:if="${r.ordreDuJour != null and !r.ordreDuJour.isBlank()}" th:text="${r.ordreDuJour}">Ordre du jour</div>
+                </td>
+                <td>
+                    <span th:if="${r.compteRendu != null and !r.compteRendu.isBlank()}" th:text="${r.compteRendu}">Compte rendu</span>
+                    <span class="muted" th:unless="${r.compteRendu != null and !r.compteRendu.isBlank()}">—</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="empty" th:if="${reunions.isEmpty()}">Aucune réunion planifiée.</p>
+    </section>
+
+    <div class="grid-2">
+        <section class="card">
+            <h2>Observations <span class="count" th:text="${observations.size()}">0</span></h2>
+            <ul class="list" th:if="${!observations.isEmpty()}">
+                <li th:each="o : ${observations}">
+                    <div>
+                        <span class="badge" th:classappend="${o.type.name() == 'RECOMMANDATION'} ? 'badge-recommandation' : 'badge-neutral'"
+                              th:text="${o.type.name() == 'RECOMMANDATION'} ? 'Recommandation' : 'Observation'">Type</span>
+                        <span class="muted small" th:text="${#temporals.format(o.dateCreation, 'dd/MM/yyyy HH:mm')}">date</span>
+                    </div>
+                    <div th:text="${o.contenu}">Contenu</div>
+                </li>
+            </ul>
+            <p class="empty" th:if="${observations.isEmpty()}">Aucune observation.</p>
+        </section>
+
+        <section class="card">
+            <h2>Livrables <span class="count" th:text="${livrables.size()}">0</span></h2>
+            <ul class="list" th:if="${!livrables.isEmpty()}">
+                <li th:each="l : ${livrables}">
+                    <div>
+                        <a th:href="${l.lien}" target="_blank" rel="noopener noreferrer" th:text="${l.titre}">Livrable</a>
+                        <span class="muted small" th:text="${#temporals.format(l.dateDepot, 'dd/MM/yyyy')}">date</span>
+                    </div>
+                </li>
+            </ul>
+            <p class="empty" th:if="${livrables.isEmpty()}">Aucun livrable déposé.</p>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

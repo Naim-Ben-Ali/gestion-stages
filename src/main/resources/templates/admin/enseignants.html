@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Enseignants')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="page-head page-head-actions">
+        <div>
+            <h1>Enseignants</h1>
+            <p class="muted">Enseignants encadrants.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/enseignants/nouveau}">+ Nouvel enseignant</a>
+    </div>
+
+    <section class="card">
+        <form th:action="@{/admin/enseignants}" method="get" class="search-form">
+            <input type="search" name="q" th:value="${q}" placeholder="Rechercher par nom, prénom, email ou département">
+            <button type="submit" class="btn btn-ghost">Rechercher</button>
+            <a class="btn btn-ghost" th:if="${q != null and !q.isBlank()}" th:href="@{/admin/enseignants}">Effacer</a>
+        </form>
+
+        <table class="table" th:if="${!enseignants.isEmpty()}">
+            <thead>
+            <tr><th>Enseignant</th><th>Email</th><th>Grade</th><th>Département</th><th>Compte</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${enseignants}">
+                <td><strong th:text="${e.nomComplet}">Prénom Nom</strong></td>
+                <td th:text="${e.email}">email@iit.tn</td>
+                <td th:text="${e.grade ?: '—'}">Grade</td>
+                <td th:text="${e.departement ?: '—'}">Département</td>
+                <td>
+                    <span class="badge" th:classappend="${e.actif} ? 'badge-valide' : 'badge-rejetee'"
+                          th:text="${e.actif} ? 'Actif' : 'Désactivé'">Actif</span>
+                </td>
+                <td class="actions-cell">
+                    <a class="btn btn-ghost btn-sm" th:href="@{/admin/enseignants/{id}/modifier(id=${e.id})}">Modifier</a>
+                    <form th:action="@{/admin/enseignants/{id}/statut(id=${e.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="actif" th:value="${!e.actif}">
+                        <button type="submit" class="btn btn-ghost btn-sm" th:text="${e.actif} ? 'Désactiver' : 'Activer'">Désactiver</button>
+                    </form>
+                    <form th:action="@{/admin/enseignants/{id}/supprimer(id=${e.id})}" method="post" class="inline-form"
+                          onsubmit="return confirm('Supprimer définitivement cet enseignant ?');">
+                        <button type="submit" class="btn btn-ghost btn-sm btn-text-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="empty" th:if="${enseignants.isEmpty()}">Aucun enseignant trouvé.</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

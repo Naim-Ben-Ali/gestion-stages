@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titre})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container narrow center">
+    <div class="card error-card">
+        <div class="error-code" th:text="${code}">404</div>
+        <h1 th:text="${titre}">Page introuvable</h1>
+        <p th:text="${message}">La ressource demandée n'existe pas.</p>
+        <a class="btn btn-primary" th:href="@{/}">Retour à mon espace</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

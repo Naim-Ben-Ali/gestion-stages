@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon stage')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="page-head">
+        <h1>Bonjour <span th:text="${me.nomComplet}">Étudiant</span></h1>
+        <p class="muted">Informations sur votre stage et suivi de votre progression.</p>
+    </div>
+
+    <!-- Aucun stage -->
+    <section class="card" th:if="${stage == null}">
+        <p class="empty">Aucun stage ne vous est encore affecté. Rapprochez-vous de l'administration pédagogique.</p>
+    </section>
+
+    <th:block th:if="${stage != null}">
+        <div class="alert alert-warn" th:if="${stage.statut.name() == 'AFFECTE'}">
+            Votre stage n'a pas encore démarré : il est en attente d'affectation d'un encadrant.
+            Vous pourrez déclarer votre avancement dès qu'il sera en cours.
+        </div>
+
+        <!-- Informations du stage -->
+        <section class="card">
+            <div class="card-head">
+                <h2 th:text="${stage.sujet}">Sujet du stage</h2>
+                <span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(stage.statut.name())}"
+                      th:text="${#strings.replace(stage.statut.name(), '_', ' ')}">STATUT</span>
+            </div>
+            <p class="muted" th:if="${stage.description != null and !stage.description.isBlank()}" th:text="${stage.description}">Description</p>
+
+            <dl class="details">
+                <div><dt>Entreprise</dt><dd th:text="${stage.entreprise.nom}">Entreprise</dd></div>
+                <div><dt>Tuteur en entreprise</dt><dd th:text="${stage.entreprise.tuteurEntreprise ?: '—'}">Tuteur</dd></div>
+                <div>
+                    <dt>Encadrant pédagogique</dt>
+                    <dd>
+                        <th:block th:if="${stage.encadrant != null}" th:text="${stage.encadrant.nomComplet}">Encadrant</th:block>
+                        <span class="muted" th:if="${stage.encadrant == null}">En attente d'affectation</span>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Période</dt>
+                    <dd>
+                        <th:block th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy')}">01/01/2027</th:block>
+                        →
+                        <th:block th:text="${#temporals.format(stage.dateFin, 'dd/MM/yyyy')}">01/06/2027</th:block>
+                    </dd>
+                </div>
+            </dl>
+        </section>
+
+        <!-- Étapes et avancement -->
+        <section class="card">
+            <h2>Étapes du stage <span class="count" th:text="${etapes.size()}">0</span></h2>
+            <table class="table" th:if="${!etapes.isEmpty()}">
+                <thead>
+                <tr><th>#</th><th>Étape</th><th>Échéance</th><th>Avancement</th><th>Statut</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${etapes}">
+                    <td th:text="${e.ordre}">1</td>
+                    <td>
+                        <strong th:text="${e.titre}">Étape</strong>
+                        <div class="muted small" th:if="${e.commentaireEncadrant != null and !e.commentaireEncadrant.isBlank()}">
+                            Encadrant : <th:block th:text="${e.commentaireEncadrant}">Commentaire</th:block>
+                        </div>
+                    </td>
+                    <td class="nowrap" th:text="${#temporals.format(e.dateEcheance, 'dd/MM/yyyy')}">01/02/2027</td>
+                    <td class="progress-cell">
+                        <div class="progress"><div class="progress-bar" th:style="'width:' + ${e.avancement} + '%'"></div></div>
+                        <span class="small" th:text="${e.avancement} + '%'">0%</span>
+                    </td>
+                    <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(e.statut.name())}"
+                              th:text="${#strings.replace(e.statut.name(), '_', ' ')}">STATUT</span></td>
+                    <td>
+                        <!-- Déclaration possible uniquement quand le stage est en cours et l'étape pas encore validée -->
+                        <a class="btn btn-ghost btn-sm"
+                           th:if="${stage.statut.name() == 'EN_COURS' and e.statut.name() != 'VALIDEE'}"
+                           th:href="@{/etudiant/etapes/{id}/avancement(id=${e.id})}">Déclarer l'avancement</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="empty" th:if="${etapes.isEmpty()}">Aucune étape n'a encore été définie par votre encadrant.</p>
+        </section>
+
+        <div class="grid-2">
+            <!-- Observations de l'encadrant -->
+            <section class="card">
+                <h2>Observations de l'encadrant <span class="count" th:text="${observations.size()}">0</span></h2>
+                <ul class="list" th:if="${!observations.isEmpty()}">
+                    <li th:each="o : ${observations}">
+                        <div>
+                            <span class="badge" th:classappend="${o.type.name() == 'RECOMMANDATION'} ? 'badge-recommandation' : 'badge-neutral'"
+                                  th:text="${o.type.name() == 'RECOMMANDATION'} ? 'Recommandation' : 'Observation'">Type</span>
+                            <span class="muted small" th:text="${#temporals.format(o.dateCreation, 'dd/MM/yyyy HH:mm')}">date</span>
+                        </div>
+                        <div th:text="${o.contenu}">Contenu</div>
+                    </li>
+                </ul>
+                <p class="empty" th:if="${observations.isEmpty()}">Aucune observation pour le moment.</p>
+            </section>
+
+            <!-- Livrables déposés -->
+            <section class="card">
+                <div class="card-head">
+                    <h2>Mes livrables <span class="count" th:text="${livrables.size()}">0</span></h2>
+                    <a class="btn btn-primary btn-sm" th:unless="${stage.statut.name() == 'VALIDE'}"
+                       th:href="@{/etudiant/livrables/nouveau}">+ Déposer</a>
+                </div>
+                <ul class="list" th:if="${!livrables.isEmpty()}">
+                    <li th:each="l : ${livrables}">
+                        <div>
+                            <a th:href="${l.lien}" target="_blank" rel="noopener noreferrer" th:text="${l.titre}">Livrable</a>
+                            <span class="muted small" th:text="${#temporals.format(l.dateDepot, 'dd/MM/yyyy')}">date</span>
+                        </div>
+                        <div class="muted small" th:if="${l.etape != null}" th:text="'Étape : ' + ${l.etape.titre}">Étape</div>
+                        <div class="muted small" th:if="${l.description != null and !l.description.isBlank()}" th:text="${l.description}">Description</div>
+                        <div class="small" th:unless="${stage.statut.name() == 'VALIDE'}">
+                            <a th:href="@{/etudiant/livrables/{id}/modifier(id=${l.id})}">Modifier</a>
+                            <form th:action="@{/etudiant/livrables/{id}/supprimer(id=${l.id})}" method="post" class="inline-form"
+                                  onsubmit="return confirm('Supprimer ce livrable ?');">
+                                <button type="submit" class="link-button link-danger">Supprimer</button>
+                            </form>
+                        </div>
+                    </li>
+                </ul>
+                <p class="empty" th:if="${livrables.isEmpty()}">Aucun livrable déposé.</p>
+            </section>
+        </div>
+    </th:block>
+
+    <!-- Prochaines réunions -->
+    <section class="card">
+        <h2>Prochaines réunions de suivi <span class="count" th:text="${reunions.size()}">0</span></h2>
+        <ul class="list" th:if="${!reunions.isEmpty()}">
+            <li th:each="r : ${reunions}">
+                <div>
+                    <strong th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm')}">date</strong>
+                    <span class="badge badge-neutral" th:text="${#strings.replace(r.mode.name(), '_', ' ')}">MODE</span>
+                </div>
+                <div class="muted small">
+                    <th:block th:if="${r.lieu != null and !r.lieu.isBlank()}" th:text="${r.lieu}">Lieu</th:block>
+                    <th:block th:if="${r.ordreDuJour != null and !r.ordreDuJour.isBlank()}"> · <th:block th:text="${r.ordreDuJour}">Ordre du jour</th:block></th:block>
+                </div>
+            </li>
+        </ul>
+        <p class="empty" th:if="${reunions.isEmpty()}">Aucune réunion planifiée.</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Enseignant')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container narrow-md">
+    <p class="back"><a th:href="@{/admin/enseignants}">← Retour à la liste des enseignants</a></p>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <h1 th:text="${edition} ? 'Modifier l’enseignant' : 'Nouvel enseignant'">Nouvel enseignant</h1>
+
+        <form th:action="@{${action}}" th:object="${form}" method="post" class="form">
+            <div class="form-grid">
+                <div>
+                    <label for="nom">Nom</label>
+                    <input type="text" th:field="*{nom}" maxlength="80" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}">Erreur</span>
+                </div>
+                <div>
+                    <label for="prenom">Prénom</label>
+                    <input type="text" th:field="*{prenom}" maxlength="80" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}">Erreur</span>
+                </div>
+                <div>
+                    <label for="email">Email</label>
+                    <input type="email" th:field="*{email}" maxlength="150" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Erreur</span>
+                </div>
+                <div>
+                    <label for="telephone">Téléphone</label>
+                    <input type="text" th:field="*{telephone}" maxlength="20">
+                    <span class="field-error" th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}">Erreur</span>
+                </div>
+                <div>
+                    <label for="grade">Grade</label>
+                    <input type="text" th:field="*{grade}" maxlength="60" placeholder="Maître assistant">
+                    <span class="field-error" th:if="${#fields.hasErrors('grade')}" th:errors="*{grade}">Erreur</span>
+                </div>
+                <div>
+                    <label for="departement">Département</label>
+                    <input type="text" th:field="*{departement}" maxlength="100">
+                    <span class="field-error" th:if="${#fields.hasErrors('departement')}" th:errors="*{departement}">Erreur</span>
+                </div>
+            </div>
+
+            <th:block th:if="${!edition}">
+                <label for="motDePasse">Mot de passe initial</label>
+                <input type="password" th:field="*{motDePasse}" autocomplete="new-password" required>
+                <small class="field-help">8 caractères minimum. L'enseignant pourra le modifier après sa première connexion.</small>
+                <span class="field-error" th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}">Erreur</span>
+            </th:block>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a class="btn btn-ghost" th:href="@{/admin/enseignants}">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

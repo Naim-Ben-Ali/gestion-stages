@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titrePage})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container narrow-md">
+    <p class="back"><a th:href="@{/enseignant/stages/{id}(id=${stage.id})}">← Retour au suivi du stage</a></p>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <h1 th:text="${titrePage}">Réunion</h1>
+        <p class="muted">Stage : <span th:text="${stage.sujet}">Sujet</span> — <span th:text="${stage.etudiant.nomComplet}">Étudiant</span></p>
+
+        <form th:action="@{${action}}" th:object="${form}" method="post" class="form">
+            <label for="dateReunion">Date et heure</label>
+            <input type="datetime-local" th:field="*{dateReunion}" required>
+            <span class="field-error" th:if="${#fields.hasErrors('dateReunion')}" th:errors="*{dateReunion}">Erreur</span>
+
+            <label for="mode">Mode</label>
+            <select th:field="*{mode}">
+                <option th:each="m : ${modes}" th:value="${m}"
+                        th:text="${m.name() == 'EN_LIGNE'} ? 'En ligne' : 'Présentiel'">Présentiel</option>
+            </select>
+            <span class="field-error" th:if="${#fields.hasErrors('mode')}" th:errors="*{mode}">Erreur</span>
+
+            <label for="lieu">Lieu ou lien de visioconférence (facultatif)</label>
+            <input type="text" th:field="*{lieu}" maxlength="255" placeholder="Salle B12, ou lien Teams / Meet">
+            <span class="field-error" th:if="${#fields.hasErrors('lieu')}" th:errors="*{lieu}">Erreur</span>
+
+            <label for="ordreDuJour">Ordre du jour (facultatif)</label>
+            <textarea th:field="*{ordreDuJour}" rows="4"></textarea>
+            <span class="field-error" th:if="${#fields.hasErrors('ordreDuJour')}" th:errors="*{ordreDuJour}">Erreur</span>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a class="btn btn-ghost" th:href="@{/enseignant/stages/{id}(id=${stage.id})}">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

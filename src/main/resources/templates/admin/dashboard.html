@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord administrateur')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="page-head">
+        <h1>Tableau de bord</h1>
+        <p class="muted">Vue d'ensemble des stages et de leur suivi.</p>
+    </div>
+
+    <!-- Indicateurs clés (StatistiquesService) -->
+    <section class="stat-grid">
+        <div class="stat">
+            <span class="stat-value" th:text="${stats.totalStages()}">0</span>
+            <span class="stat-label">Stages</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" th:text="${stats.totalEtudiants()}">0</span>
+            <span class="stat-label">Étudiants</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" th:text="${stats.totalEnseignants()}">0</span>
+            <span class="stat-label">Enseignants</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" th:text="${stats.totalEntreprises()}">0</span>
+            <span class="stat-label">Entreprises</span>
+        </div>
+        <div class="stat" th:classappend="${stats.stagesSansEncadrant() > 0} ? 'stat-warn'">
+            <span class="stat-value" th:text="${stats.stagesSansEncadrant()}">0</span>
+            <span class="stat-label">Stages sans encadrant</span>
+        </div>
+        <div class="stat" th:classappend="${stats.etudiantsSansStageActif() > 0} ? 'stat-warn'">
+            <span class="stat-value" th:text="${stats.etudiantsSansStageActif()}">0</span>
+            <span class="stat-label">Étudiants sans stage actif</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" th:text="${stats.etapesEnAttenteValidation()}">0</span>
+            <span class="stat-label">Étapes à valider</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value"><th:block th:text="${#numbers.formatDecimal(stats.avancementMoyen(), 1, 1)}">0</th:block>%</span>
+            <span class="stat-label">Avancement moyen</span>
+        </div>
+    </section>
+
+    <div class="grid-2">
+        <!-- Stages par statut -->
+        <section class="card">
+            <h2>Stages par statut</h2>
+            <table class="table" th:if="${!stats.stagesParStatut().isEmpty()}">
+                <thead><tr><th>Statut</th><th class="num">Nombre</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${stats.stagesParStatut()}">
+                    <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(e.key.name())}"
+                              th:text="${#strings.replace(e.key.name(), '_', ' ')}">STATUT</span></td>
+                    <td class="num" th:text="${e.value}">0</td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="empty" th:if="${stats.stagesParStatut().isEmpty()}">Aucun stage pour le moment.</p>
+        </section>
+
+        <!-- Stages par entreprise -->
+        <section class="card">
+            <h2>Stages par entreprise</h2>
+            <table class="table" th:if="${!stats.stagesParEntreprise().isEmpty()}">
+                <thead><tr><th>Entreprise</th><th class="num">Stages</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${stats.stagesParEntreprise()}">
+                    <td th:text="${c.libelle()}">Entreprise</td>
+                    <td class="num" th:text="${c.total()}">0</td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="empty" th:if="${stats.stagesParEntreprise().isEmpty()}">Aucune donnée.</p>
+        </section>
+
+        <!-- Stages par encadrant -->
+        <section class="card">
+            <h2>Stages par encadrant</h2>
+            <table class="table" th:if="${!stats.stagesParEncadrant().isEmpty()}">
+                <thead><tr><th>Enseignant</th><th class="num">Stages</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${stats.stagesParEncadrant()}">
+                    <td th:text="${c.libelle()}">Enseignant</td>
+                    <td class="num" th:text="${c.total()}">0</td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="empty" th:if="${stats.stagesParEncadrant().isEmpty()}">Aucun encadrant affecté.</p>
+        </section>
+
+        <!-- Stages en attente d'affectation -->
+        <section class="card">
+            <h2>En attente d'un encadrant</h2>
+            <table class="table" th:if="${!stagesSansEncadrant.isEmpty()}">
+                <thead><tr><th>Étudiant</th><th>Sujet</th><th>Entreprise</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${stagesSansEncadrant}">
+                    <td th:text="${s.etudiant.nomComplet}">Étudiant</td>
+                    <td th:text="${s.sujet}">Sujet</td>
+                    <td th:text="${s.entreprise.nom}">Entreprise</td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="empty" th:if="${stagesSansEncadrant.isEmpty()}">Tous les stages ont un encadrant.</p>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

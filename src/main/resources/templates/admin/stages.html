@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stages')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="page-head page-head-actions">
+        <div>
+            <h1>Stages</h1>
+            <p class="muted">Tous les stages de l'établissement.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/stages/nouveau}">+ Nouveau stage</a>
+    </div>
+
+    <section class="card">
+        <form th:action="@{/admin/stages}" method="get" class="search-form">
+            <select name="statut">
+                <option value="">Tous les statuts</option>
+                <option th:each="s : ${statuts}" th:value="${s}" th:selected="${s == statut}"
+                        th:text="${#strings.replace(s.name(), '_', ' ')}">STATUT</option>
+            </select>
+            <label class="check-inline">
+                <input type="checkbox" name="sansEncadrant" value="true" th:checked="${sansEncadrant}">
+                Sans encadrant uniquement
+            </label>
+            <button type="submit" class="btn btn-ghost">Filtrer</button>
+            <a class="btn btn-ghost" th:href="@{/admin/stages}">Réinitialiser</a>
+        </form>
+
+        <table class="table" th:if="${!stages.isEmpty()}">
+            <thead>
+            <tr><th>Sujet</th><th>Étudiant</th><th>Entreprise</th><th>Encadrant</th><th>Période</th><th>Statut</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${stages}">
+                <td><strong th:text="${s.sujet}">Sujet</strong></td>
+                <td th:text="${s.etudiant.nomComplet}">Étudiant</td>
+                <td th:text="${s.entreprise.nom}">Entreprise</td>
+                <td>
+                    <span th:if="${s.encadrant != null}" th:text="${s.encadrant.nomComplet}">Encadrant</span>
+                    <span class="muted" th:if="${s.encadrant == null}">Non affecté</span>
+                </td>
+                <td class="nowrap">
+                    <th:block th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')}">01/01/2027</th:block>
+                    →
+                    <th:block th:text="${#temporals.format(s.dateFin, 'dd/MM/yyyy')}">01/06/2027</th:block>
+                </td>
+                <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(s.statut.name())}"
+                          th:text="${#strings.replace(s.statut.name(), '_', ' ')}">STATUT</span></td>
+                <td class="actions-cell">
+                    <a class="btn btn-ghost btn-sm" th:href="@{/admin/stages/{id}(id=${s.id})}">Détails</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="empty" th:if="${stages.isEmpty()}">Aucun stage ne correspond à ce filtre.</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

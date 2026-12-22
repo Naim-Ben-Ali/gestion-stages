@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Accès refusé')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container narrow center">
+    <div class="card error-card">
+        <div class="error-code">403</div>
+        <h1>Accès refusé</h1>
+        <p>Vous n'avez pas les droits nécessaires pour consulter cette page.</p>
+        <a class="btn btn-primary" th:href="@{/}">Retour à mon espace</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

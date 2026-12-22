@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Livrable')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container narrow-md">
+    <p class="back"><a th:href="@{/etudiant/dashboard}">← Retour à mon stage</a></p>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <h1 th:text="${edition} ? 'Modifier le livrable' : 'Déposer un livrable'">Déposer un livrable</h1>
+        <p class="muted">Stage : <span th:text="${stage.sujet}">Sujet</span>. Déposez le lien vers votre document, dépôt Git, démonstration…</p>
+
+        <form th:action="@{${action}}" th:object="${form}" method="post" class="form">
+            <label for="titre">Titre</label>
+            <input type="text" th:field="*{titre}" maxlength="150" placeholder="Rapport intermédiaire" required>
+            <span class="field-error" th:if="${#fields.hasErrors('titre')}" th:errors="*{titre}">Erreur</span>
+
+            <label for="lien">Lien (URL)</label>
+            <input type="url" th:field="*{lien}" maxlength="500" placeholder="https://github.com/…" required>
+            <span class="field-error" th:if="${#fields.hasErrors('lien')}" th:errors="*{lien}">Erreur</span>
+
+            <label for="description">Description (facultatif)</label>
+            <textarea th:field="*{description}" rows="3"></textarea>
+            <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Erreur</span>
+
+            <!-- Le rattachement à une étape se choisit au dépôt uniquement -->
+            <th:block th:if="${!edition}">
+                <label for="etapeId">Étape concernée (facultatif)</label>
+                <select th:field="*{etapeId}">
+                    <option value="">— Aucune étape en particulier —</option>
+                    <option th:each="e : ${etapes}" th:value="${e.id}" th:text="${e.ordre} + '. ' + ${e.titre}">1. Analyse</option>
+                </select>
+            </th:block>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" th:text="${edition} ? 'Enregistrer' : 'Déposer'">Déposer</button>
+                <a class="btn btn-ghost" th:href="@{/etudiant/dashboard}">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

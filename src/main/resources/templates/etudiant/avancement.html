@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Déclarer l’avancement')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container narrow-md">
+    <p class="back"><a th:href="@{/etudiant/dashboard}">← Retour à mon stage</a></p>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card">
+        <h1>Déclarer l'avancement</h1>
+
+        <p>
+            Étape <strong th:text="${etape.ordre} + '. ' + ${etape.titre}">1. Analyse</strong>
+            <span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(etape.statut.name())}"
+                  th:text="${#strings.replace(etape.statut.name(), '_', ' ')}">STATUT</span>
+        </p>
+        <p class="muted" th:if="${etape.description != null and !etape.description.isBlank()}" th:text="${etape.description}">Description</p>
+
+        <!-- Si l'encadrant a rejeté l'étape, on rappelle son motif -->
+        <div class="alert alert-warn" th:if="${etape.statut.name() == 'REJETEE' and etape.commentaireEncadrant != null}">
+            <strong>Étape rejetée par votre encadrant :</strong>
+            <span th:text="${etape.commentaireEncadrant}">Motif</span>
+        </div>
+
+        <form th:action="@{/etudiant/etapes/{id}/avancement(id=${etape.id})}" th:object="${form}" method="post" class="form">
+            <label for="avancement">Avancement (%)</label>
+            <input type="number" th:field="*{avancement}" min="0" max="100" step="1" required>
+            <small class="field-help">Indiquez <strong>100</strong> pour déclarer l'étape terminée : elle sera alors soumise à la validation de votre encadrant.</small>
+            <span class="field-error" th:if="${#fields.hasErrors('avancement')}" th:errors="*{avancement}">Erreur</span>
+
+            <label for="commentaire">Commentaire (facultatif)</label>
+            <textarea th:field="*{commentaire}" rows="4" placeholder="Ce qui a été fait, difficultés rencontrées…"></textarea>
+            <span class="field-error" th:if="${#fields.hasErrors('commentaire')}" th:errors="*{commentaire}">Erreur</span>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a class="btn btn-ghost" th:href="@{/etudiant/dashboard}">Annuler</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
