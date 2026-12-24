@@ -1,0 +1,15 @@
+# Exclu du contexte de build du BACKEND (build plus rapide, pas de secrets dans l'image)
+target/
+frontend/
+.git/
+.gitignore
+.gitattributes
+.vscode/
+.idea/
+*.iml
+.env
+.env.*
+HELP.md
+Dockerfile
+docker-compose.yml
+.dockerignore
