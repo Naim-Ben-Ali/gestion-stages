@@ -1,0 +1,75 @@
+# =====================================================================
+#  Application complète : docker compose up --build
+#
+#  mysql    : base de données (données conservées dans le volume mysql-data)
+#  backend  : Spring Boot — interface Thymeleaf (SSR) + API REST   → http://localhost:8080
+#  frontend : Angular servi par nginx (CSR), /api relayé au backend → http://localhost:4200
+#
+#  Chaque service attend que le précédent soit prêt (healthcheck).
+#  Les valeurs par défaut peuvent être remplacées dans un fichier .env (voir .env.example).
+# =====================================================================
+services:
+
+  mysql:
+    image: mysql:8.4
+    container_name: gestion-stages-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: gestionstages
+      MYSQL_USER: ${DB_USERNAME:-stages}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-stages_pwd}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_pwd}
+    ports:
+      - "3307:3306"   # 3307 côté machine : pas de conflit avec un MySQL local (XAMPP) sur 3306
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # TCP (127.0.0.1) et non socket : ne répond qu'une fois l'initialisation terminée
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    build: .
+    image: gestion-stages-backend:latest
+    container_name: gestion-stages-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # Remplacent les valeurs de application.properties (variables d'environnement prioritaires)
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/gestionstages?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-stages}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-stages_pwd}
+      SPRING_JPA_SHOW_SQL: "false"
+      JWT_SECRET: ${JWT_SECRET:-docker-secret-a-changer-absolument-32-caracteres}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@iit.tn}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@2026}
+      DEMO_DATA: ${DEMO_DATA:-true}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+    ports:
+      - "8080:8080"   # interface Thymeleaf (SSR) et API REST
+    healthcheck:
+      # Prêt quand Tomcat accepte les connexions sur le port 8080
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 40s
+
+  frontend:
+    build: ./frontend
+    image: gestion-stages-frontend:latest
+    container_name: gestion-stages-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "4200:80"     # interface Angular (CSR)
+
+volumes:
+  mysql-data:
