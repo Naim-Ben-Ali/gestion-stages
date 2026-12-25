@@ -10,7 +10,14 @@ WORKDIR /app
 
 # Dépendances d'abord (cache Docker tant que package-lock.json ne change pas)
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# Connexion lente : plus de tentatives et des délais plus longs ; le cache npm (--mount=type=cache)
+# est conservé entre deux builds, donc un build interrompu reprend sans tout retélécharger.
+RUN --mount=type=cache,target=/root/.npm \
+    npm config set fetch-retries 6 \
+ && npm config set fetch-retry-mintimeout 20000 \
+ && npm config set fetch-retry-maxtimeout 180000 \
+ && npm config set fetch-timeout 900000 \
+ && npm ci --no-audit --no-fund --prefer-offline
 
 COPY . .
 RUN npx ng build --configuration production

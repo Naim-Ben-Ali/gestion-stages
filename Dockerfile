@@ -11,11 +11,17 @@ WORKDIR /app
 # Dépendances d'abord : cette couche reste en cache tant que pom.xml ne change pas
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
-RUN chmod +x mvnw && ./mvnw -B -q dependency:go-offline
+# Le dépôt Maven (~/.m2) est un cache Docker conservé entre deux builds :
+# un build interrompu reprend sans retélécharger. Plusieurs tentatives si le réseau coupe.
+RUN --mount=type=cache,target=/root/.m2 \
+    chmod +x mvnw && ./mvnw -B dependency:go-offline \
+    -Daether.connector.http.retryHandler.count=5 -Dmaven.wagon.http.retryHandler.count=5
 
 # Code source ensuite, puis construction du JAR (les tests se lancent à part : ./mvnw test)
 COPY src/ src/
-RUN ./mvnw -B -q package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 \
+    ./mvnw -B -q package -DskipTests \
+    -Daether.connector.http.retryHandler.count=5 -Dmaven.wagon.http.retryHandler.count=5
 
 # ---------- Étape 2 : exécution ----------
 FROM eclipse-temurin:25-jre
